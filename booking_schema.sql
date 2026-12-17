@@ -102,13 +102,13 @@ CREATE TABLE show_seats (
   CONSTRAINT fk_show_seats_screen_seat FOREIGN KEY (screen_id, seat_id)
     REFERENCES seats (screen_id, seat_id),
   CONSTRAINT chk_show_seats_price CHECK (price >= 0),
-  CONSTRAINT chk_show_seats_hold CHECK (
-    (seat_status = 'HELD' AND hold_token IS NOT NULL AND hold_expires_at IS NOT NULL)
-    OR (seat_status <> 'HELD' AND hold_token IS NULL AND hold_expires_at IS NULL)
-  ),
-  CONSTRAINT chk_show_seats_booking CHECK (
-    (seat_status = 'BOOKED' AND booking_id IS NOT NULL)
-    OR (seat_status <> 'BOOKED' AND booking_id IS NULL)
+  CONSTRAINT chk_show_seats_state CHECK (
+    (seat_status = 'AVAILABLE' AND hold_token IS NULL
+      AND hold_expires_at IS NULL AND booking_id IS NULL)
+    OR (seat_status = 'HELD' AND hold_token IS NOT NULL
+      AND hold_expires_at IS NOT NULL AND booking_id IS NOT NULL)
+    OR (seat_status = 'BOOKED' AND hold_token IS NULL
+      AND hold_expires_at IS NULL AND booking_id IS NOT NULL)
   )
 ) ENGINE=InnoDB;
 
